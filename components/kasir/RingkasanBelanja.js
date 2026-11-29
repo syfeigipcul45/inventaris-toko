@@ -23,13 +23,13 @@ export default function RingkasanBelanja() {
         className="flex items-center justify-between gap-4 border-t border-slate-200 pt-3 text-base font-bold text-slate-900"
       >
         <dt>Total</dt>
-        <dd data-testid="total" className="tabular-nums">
+        <dd data-testid="total" data-uji="total" className="tabular-nums">
           {formatRupiah(ringkasan.total)}
         </dd>
       </div>
       {berikut && ringkasan.subtotal > 0 && (
         <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600">
-          Belanja <span className="font-semibold text-slate-800">{formatRupiah(berikut.kurang)}</span> lagi untuk mendapat diskon {berikut.persen}%.
+          {`Belanja ${formatRupiah(berikut.kurang)} lagi untuk diskon ${berikut.persen}%.`}
         </p>
       )}
     </dl>
