@@ -1,13 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import {
-  Boxes,
-  PackageX,
-  Pencil,
-  Trash2,
-  TriangleAlert,
-  Wallet,
-} from "lucide-react";
+import Link from "next/link";
+import { Boxes, PackageX, Pencil, Trash2, TriangleAlert, Wallet } from "lucide-react";
 import FormBarang from "./FormBarang";
 import KontrolDaftar from "./KontrolDaftar";
 import Paginasi from "./Paginasi";
@@ -16,12 +10,7 @@ import DialogKonfirmasi from "./DialogKonfirmasi";
 import KartuStatistik from "./KartuStatistik";
 import LabelStok from "./LabelStok";
 import TabelData from "./TabelData";
-import {
-  ringkasanStok,
-  tambahBarang,
-  ubahBarang,
-  hapusBarang,
-} from "@/lib/barang";
+import { ringkasanStok, tambahBarang, ubahBarang, hapusBarang } from "@/lib/barang";
 import { formatRupiah } from "@/lib/format";
 import { terapkanKueri } from "@/lib/kueri";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
@@ -42,8 +31,7 @@ export default function ManajemenBarang({ barangAwal }) {
     document.title = `Inventaris (${daftar.length} barang)`;
   }, [daftar.length]);
   // Mengubah filter selalu kembali ke halaman 1; pindah halaman hanya mengubah halaman
-  const ubahKueri = (perubahan) =>
-    setKueri((lama) => ({ ...lama, ...perubahan, halaman: 1 }));
+  const ubahKueri = (perubahan) => setKueri((lama) => ({ ...lama, ...perubahan, halaman: 1 }));
   const pindahHalaman = (h) => setKueri((lama) => ({ ...lama, halaman: h }));
   function kembalikanDataAwal() {
     setDaftar(barangAwal);
@@ -68,7 +56,19 @@ export default function ManajemenBarang({ barangAwal }) {
   }
   const kolom = [
     { kunci: "kode", judul: "Kode" },
-    { kunci: "nama", judul: "Nama barang" },
+    {
+      kunci: "nama",
+      judul: "Nama barang",
+      tampil: (b) => (
+        <Link
+          href={`/barang/${b.id}`}
+          className="font-medium text-teal-700
+hover:underline"
+        >
+          {b.nama}
+        </Link>
+      ),
+    },
     { kunci: "kategori", judul: "Kategori" },
     {
       kunci: "harga",
@@ -109,28 +109,15 @@ text-red-600 hover:bg-red-50"
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <KartuStatistik
-          label="Jenis barang"
-          nilai={ringkas.jumlahJenis}
-          ikon={Boxes}
-        />
-        <KartuStatistik
-          label="Nilai persediaan"
-          nilai={formatRupiah(ringkas.nilaiPersediaan)}
-          ikon={Wallet}
-        />
+        <KartuStatistik label="Jenis barang" nilai={ringkas.jumlahJenis} ikon={Boxes} />
+        <KartuStatistik label="Nilai persediaan" nilai={formatRupiah(ringkas.nilaiPersediaan)} ikon={Wallet} />
         <KartuStatistik
           label="Stok menipis"
           nilai={ringkas.menipis}
           ikon={TriangleAlert}
           peringatan={ringkas.menipis > 0}
         />
-        <KartuStatistik
-          label="Stok habis"
-          nilai={ringkas.habis}
-          ikon={PackageX}
-          peringatan={ringkas.habis > 0}
-        />
+        <KartuStatistik label="Stok habis" nilai={ringkas.habis} ikon={PackageX} peringatan={ringkas.habis > 0} />
       </div>
       <FormBarang
         key={diedit?.id ?? "baru"}
@@ -150,9 +137,7 @@ emerald-800"
       )}
       <KontrolDaftar kueri={kueri} onUbah={ubahKueri} />
       <p className="text-sm text-slate-600" aria-live="polite">
-        {hasil.total === daftar.length
-          ? `${hasil.total} barang`
-          : `${hasil.total} dari ${daftar.length} barang cocok`}
+        {hasil.total === daftar.length ? `${hasil.total} barang` : `${hasil.total} dari ${daftar.length} barang cocok`}
       </p>
       <TabelData
         kolom={kolom}
@@ -164,11 +149,7 @@ emerald-800"
         }
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Paginasi
-          halaman={hasil.halaman}
-          totalHalaman={hasil.totalHalaman}
-          onPindah={pindahHalaman}
-        />
+        <Paginasi halaman={hasil.halaman} totalHalaman={hasil.totalHalaman} onPindah={pindahHalaman} />
         <Tombol varian="garis" type="button" onClick={kembalikanDataAwal}>
           Kembalikan data awal
         </Tombol>

@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { Store } from "lucide-react";
-const MENU = [
-  { href: "/", label: "Barang" },
-  { href: "/kasir", label: "Kasir" },
-];
+import { MENU } from "@/lib/toko";
+import Navlink from "./Navlink";
 
 export default function Navbar({ namaToko }) {
   return (
@@ -18,9 +16,7 @@ export default function Navbar({ namaToko }) {
         <ul className="flex gap-6 text-sm">
           {MENU.map((m) => (
             <li key={m.href}>
-              <Link href={m.href} className="hover:text-teal300">
-                {m.label}
-              </Link>
+              <Navlink href={m.href}>{m.label}</Navlink>
             </li>
           ))}
         </ul>
