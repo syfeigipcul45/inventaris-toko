@@ -1,28 +1,19 @@
 "use client";
-
 import { useState } from "react";
 import { KATEGORI } from "@/lib/data-barang";
 import { validasiBarang, adaGalat } from "@/lib/validasi";
 import Tombol from "./Tombol";
-
-const KOSONG = {
-  kode: "",
-  nama: "",
-  kategori: "",
-  harga: "",
-  stok: "",
-  satuan: "pcs",
-};
-
+const KOSONG = { kode: "", nama: "", kategori: "", harga: "", stok: "", satuan: "pcs" };
 function Kolom({ id, label, galat, children }) {
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
+
       {children}
       {galat && (
-        <p id={`${id}-galat`} className="text-sm text-red700">
+        <p id={`${id}-galat`} className="text-sm text-red-700">
           {galat}
         </p>
       )}
@@ -31,46 +22,42 @@ function Kolom({ id, label, galat, children }) {
 }
 export default function FormBarang({ nilaiAwal, daftar, onSimpan, onBatal }) {
   const [isian, setIsian] = useState(
-    nilaiAwal
-      ? {
-          ...nilaiAwal,
-          harga: String(nilaiAwal.harga),
-          stok: String(nilaiAwal.stok),
-        }
-      : KOSONG,
+    nilaiAwal ? { ...nilaiAwal, harga: String(nilaiAwal.harga), stok: String(nilaiAwal.stok) } : KOSONG,
   );
   const [galat, setGalat] = useState({});
+  const [menyimpan, setMenyimpan] = useState(false);
   const modeEdit = Boolean(nilaiAwal);
-
   function ubah(e) {
     const { name, value } = e.target;
-    setIsian((lama) => ({
-      ...lama,
-      [name]: name === "kode" ? value.toUpperCase() : value,
-    }));
+    setIsian((lama) => ({ ...lama, [name]: name === "kode" ? value.toUpperCase() : value }));
     if (galat[name]) setGalat((lama) => ({ ...lama, [name]: undefined }));
   }
-  
-  function kirim(e) {
+  async function kirim(e) {
     e.preventDefault();
+    // Validasi di browser dulu (cepat), server tetap memvalidasi ulang
     const hasil = validasiBarang(isian, daftar, nilaiAwal?.id ?? null);
     setGalat(hasil);
     if (adaGalat(hasil)) return;
-    onSimpan(isian);
+    setMenyimpan(true);
+    const jawaban = await onSimpan(isian); // { ok } atau { ok: false, galat }
+    setMenyimpan(false);
+    if (!jawaban.ok) {
+      setGalat(jawaban.galat ?? {});
+      return;
+    }
     if (!modeEdit) setIsian(KOSONG);
   }
-  const kelasInput = (nama) =>
-    `rounded-lg border px-3 py-2 ${galat[nama] ? "border-red-500" : "borderslate-300"}`;
+  const kelasInput = (nama) => `rounded-lg border px-3 py-2 ${galat[nama] ? "border-red-500" : "border-slate-300"}`;
   const aria = (nama) => ({
     "aria-invalid": Boolean(galat[nama]),
-    ariadescribedby: galat[nama] ? `${nama}-galat` : undefined,
+    "aria-describedby": galat[nama] ? `${nama}-galat` : undefined,
   });
   return (
     <form
       onSubmit={kirim}
       noValidate
-      className="grid gap-4 rounded-xl border
-border-slate-200 bg-white p-5 sm:grid-cols-2"
+      className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5
+sm:grid-cols-2"
     >
       <h2 className="text-lg font-bold sm:col-span-2">
         {modeEdit
@@ -151,8 +138,8 @@ ${nilaiAwal.nama}`
         />
       </Kolom>
       <div className="flex gap-2 sm:col-span-2">
-        <Tombol type="submit">
-          {modeEdit ? "Simpan perubahan" : "Tambah barang"}
+        <Tombol type="submit" disabled={menyimpan}>
+          {menyimpan ? "Menyimpan..." : modeEdit ? "Simpan perubahan" : "Tambah barang"}
         </Tombol>
         {modeEdit && (
           <Tombol type="button" varian="garis" onClick={onBatal}>

@@ -2,18 +2,15 @@
 import { useFetch } from "@/hooks/useFetch";
 import ManajemenBarang from "./ManajemenBarang";
 import Tombol from "./Tombol";
-export default function HalamanBarang({ sumber = "/data/barang.json" }) {
+export default function HalamanBarang({ sumber = "/api/barang" }) {
   const { data, memuat, galat, muatUlang } = useFetch(sumber);
+
   if (memuat) {
     return (
       <div aria-busy="true" className="space-y-3">
         <p className="text-slate-600">Memuat data barang...</p>
         {[1, 2, 3].map((n) => (
-          <div
-            key={n}
-            className="h-12 animate-pulse
-rounded-lg bg-slate-200"
-          />
+          <div key={n} className="h-12 animate-pulse rounded-lg bg-slate-200" />
         ))}
       </div>
     );

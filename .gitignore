@@ -39,3 +39,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+"data:reset": "node -e \"require('fs').copyFileSync('data/barang-awal.json','data/barang.json')\""

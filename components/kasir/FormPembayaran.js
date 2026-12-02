@@ -18,14 +18,13 @@ export default function FormPembayaran({ total, nonaktif, onBayar }) {
   // useWatch: membaca nilai kolom secara langsung untuk tampilan (kembalian, kolom bayar)
   const metode = useWatch({ control, name: "metode" });
   const bayar = Number(useWatch({ control, name: "bayar" })) || 0;
-  function kirim(data) {
-    onBayar(data); // data sudah lolos validasi Zod; bayar sudah berupa angka
-    reset(AWAL);
+  async function kirim(data) {
+    // data sudah lolos validasi Zod; bayar sudah berupa angka
+    const berhasil = await onBayar(data);
+
+    if (berhasil !== false) reset(AWAL); // jika server menolak, isian tetap ada
   }
-  const kelas = (galat) =>
-    `w-full rounded-lg border px-3 py-2 ${
-      galat ? "border-red-500" : "border-slate-300"
-    }`;
+  const kelas = (galat) => `w-full rounded-lg border px-3 py-2 ${galat ? "border-red-500" : "border-slate-300"}`;
   return (
     <form
       onSubmit={handleSubmit(kirim)}
@@ -43,9 +42,7 @@ rounded-xl border border-slate-200 bg-white p-4"
           className={kelas(errors.pelanggan)}
           aria-invalid={Boolean(errors.pelanggan)}
         />
-        {errors.pelanggan && (
-          <p className="text-sm text-red700">{errors.pelanggan.message}</p>
-        )}
+        {errors.pelanggan && <p className="text-sm text-red700">{errors.pelanggan.message}</p>}
       </div>
       <fieldset>
         <legend className="text-sm font-medium">Metode pembayaran</legend>

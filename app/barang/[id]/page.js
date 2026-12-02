@@ -1,23 +1,38 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import LabelStok from "@/components/LabelStok";
 import TombolKembali from "@/components/TombolKembali";
-import { daftarBarang } from "@/lib/data-barang";
+import { ambilBarangTercache } from "@/lib/data-barang-server";
 import { barangSekategori, cariBarang } from "@/lib/barang";
 import { formatRupiah } from "@/lib/format";
 // Daftar id yang dibuat saat build (prerender). Id lain dicoba saat ada permintaan.
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const daftarBarang = await ambilBarangTercache();
   return daftarBarang.map((b) => ({ id: String(b.id) }));
 }
 
+/** Gambar ilustrasi per kategori di public/gambar/kategori/. */
+const GAMBAR_KATEGORI = {
+  "Alat Tulis": "/gambar/kategori/alat-tulis.png",
+  Makanan: "/gambar/kategori/makanan.png",
+  Minuman: "/gambar/kategori/minuman.png",
+  Kebersihan: "/gambar/kategori/kebersihan.png",
+};
 // Judul tab mengikuti nama barang
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const barang = cariBarang(daftarBarang, id);
-  return { title: barang ? barang.nama : "Barang tidak ditemukan" };
+  const barang = cariBarang(await ambilBarangTercache(), id);
+  if (!barang) return { title: "Barang tidak ditemukan" };
+  return {
+    title: barang.nama,
+    description: `${barang.nama} (${barang.kode}), kategori
+${barang.kategori}, stok ${barang.stok} ${barang.satuan}.`,
+  };
 }
 export default async function DetailBarang({ params }) {
   const { id } = await params; // params berupa Promise di Next.js 15 ke atas
+  const daftarBarang = await ambilBarangTercache();
   const barang = cariBarang(daftarBarang, id);
   if (!barang) notFound(); // tampilkan not-found.js terdekat
   const serupa = barangSekategori(daftarBarang, barang);
@@ -31,9 +46,18 @@ export default async function DetailBarang({ params }) {
   return (
     <article className="space-y-6">
       <TombolKembali />
-      <div>
-        <p className="text-sm text-slate-500">Barang #{barang.id}</p>
-        <h1 className="text-2xl font-bold">{barang.nama}</h1>
+      <div className="flex flex-wrap items-center gap-5">
+        <Image
+          src={GAMBAR_KATEGORI[barang.kategori]}
+          alt={`Ilustrasi kategori ${barang.kategori}`}
+          width={160}
+          height={120}
+          className="rounded-xl border border-slate-200"
+        />
+        <div>
+          <p className="text-sm text-slate-500">Barang #{barang.id}</p>
+          <h1 className="text-2xl font-bold">{barang.nama}</h1>
+        </div>
       </div>
       <dl
         className="grid gap-x-6 gap-y-3 rounded-xl border border-slate-200
@@ -55,7 +79,7 @@ bg-white p-5 sm:grid-cols-[12rem_1fr]"
             <li key={b.id}>
               <Link
                 href={`/barang/${b.id}`}
-                className="inline-block rounded-full border border-slate-300 
+                className="inline-block rounded-full border border-slate-300
 bg-white px-3 py-1 text-sm hover:border-teal-700"
               >
                 {b.nama}
