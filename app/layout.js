@@ -26,8 +26,7 @@ antialiased"
         <Navbar namaToko={NAMA_TOKO} />
 
         <main
-          className="mx-auto w-full max-w-6xl flex-1 px-6 py-
-8"
+          className="mx-auto max-w-6xl px-6 py-8"
         >
           {children}
         </main>

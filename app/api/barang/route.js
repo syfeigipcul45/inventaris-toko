@@ -3,7 +3,9 @@ import { ambilSemuaBarang, simpanSemuaBarang } from "@/lib/repo-barang";
 import { TAG_BARANG } from "@/lib/data-barang-server";
 import { tambahBarang } from "@/lib/barang";
 import { skemaBarang, galatPerKolom } from "@/lib/skema";
-import { gagal, bacaJson } from "@/lib/respons";
+import { gagal, bacaJson, wajibAdmin } from "@/lib/respons";
+import { ambilSesi } from "@/lib/sesi";
+
 // GET /api/barang?kata=sabun&kategori=Kebersihan → 200 [barang, ...]
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
@@ -17,6 +19,8 @@ export async function GET(request) {
 }
 // POST /api/barang body: { kode, nama, kategori, harga, stok, satuan } → 201 barang baru
 export async function POST(request) {
+  const tolak = await wajibAdmin(ambilSesi); // 401 bila belum masuk
+  if (tolak) return tolak;
   const isian = await bacaJson(request);
   if (!isian) return gagal(400, "Body harus berupa JSON.");
   const hasil = skemaBarang.safeParse(isian);

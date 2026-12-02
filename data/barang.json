@@ -4,7 +4,7 @@
     "kode": "ATK-001",
     "nama": "Buku Tulis 58 Lembar",
     "kategori": "Alat Tulis",
-    "harga": 5000,
+    "harga": 6000,
     "stok": 120,
     "satuan": "pcs"
   },
@@ -106,5 +106,14 @@
     "harga": 15000,
     "stok": 22,
     "satuan": "botol"
+  },
+  {
+    "id": 13,
+    "kode": "KBR-009",
+    "nama": "Detol",
+    "kategori": "Kebersihan",
+    "harga": 25000,
+    "stok": 25,
+    "satuan": "pcs"
   }
 ]

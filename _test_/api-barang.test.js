@@ -6,6 +6,9 @@ import path from "node:path";
 import os from "node:os";
 // revalidateTag hanya berjalan di dalam Next.js; di test diganti fungsi palsu;
 vi.mock("next/cache", () => ({ revalidateTag: vi.fn(), cacheTag: vi.fn(), cacheLife: vi.fn() }));
+// Sesi admin diganti nilai yang bisa diatur per test (bawaan: sudah masuk)
+const sesi = vi.hoisted(() => ({ isi: { nama: "admin" } }));
+vi.mock("@/lib/sesi", () => ({ ambilSesi: async () => sesi.isi }));
 import { revalidateTag } from "next/cache";
 import { GET as daftarGET, POST } from "@/app/api/barang/route";
 import { GET, PUT, DELETE } from "@/app/api/barang/[id]/route";
@@ -13,12 +16,12 @@ import { POST as bayarPOST } from "@/app/api/transaksi/route";
 const AKAR_PROYEK = process.cwd();
 let folderUji;
 // Setiap test memakai salinan data awal di folder sementara (process.cwd() diarahkan ke sana)
-
 beforeEach(async () => {
   folderUji = await mkdtemp(path.join(os.tmpdir(), "inventaris-"));
   await mkdir(path.join(folderUji, "data"));
   await copyFile(path.join(AKAR_PROYEK, "data/barang-awal.json"), path.join(folderUji, "data/barang-awal.json"));
   vi.spyOn(process, "cwd").mockReturnValue(folderUji);
+  sesi.isi = { nama: "admin" };
 });
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -47,13 +50,13 @@ describe("GET /api/barang", () => {
   });
   it("menyaring dengan ?kata dan ?kategori", async () => {
     const res = await daftarGET(minta("/api/barang?kata=sabun&kategori=Kebersihan"));
+
     expect((await res.json()).map((b) => b.nama)).toEqual(["Sabun Mandi", "Sabun Cuci Piring"]);
   });
 });
 describe("POST /api/barang", () => {
   it("201, header Location, data tersimpan, cache direvalidasi", async () => {
     const res = await POST(minta("/api/barang", "POST", BARU));
-
     expect(res.status).toBe(201);
     expect(res.headers.get("Location")).toBe("/api/barang/13");
     expect(await res.json()).toMatchObject({ id: 13, harga: 7000, stok: 10 });
@@ -88,7 +91,6 @@ describe("/api/barang/[id]", () => {
       konteks(12),
     );
     expect(res.status).toBe(200);
-
     expect(await res.json()).toMatchObject({ id: 12, stok: 5 });
   });
   it("PUT 409 bila memakai kode barang lain, 404 bila id tidak ada", async () => {
@@ -128,7 +130,6 @@ describe("POST /api/transaksi", () => {
   });
   it("409 bila stok tidak cukup", async () => {
     const res = await bayar({ item: [{ id: 11, jumlah: 4 }], pelanggan: "", metode: "qris", bayar: "" });
-
     expect(res.status).toBe(409);
     expect((await res.json()).pesan).toBe("Stok Pasta Gigi tidak cukup (sisa 3).");
   });
@@ -140,5 +141,16 @@ describe("POST /api/transaksi", () => {
   it("400 untuk keranjang kosong, 404 untuk barang yang tidak ada", async () => {
     expect((await bayar({ item: [] })).status).toBe(400);
     expect((await bayar({ item: [{ id: 99, jumlah: 1 }], metode: "qris", pelanggan: "", bayar: "" })).status).toBe(404);
+  });
+});
+describe("perlindungan API: wajib admin untuk mengubah data", () => {
+  it("POST, PUT, DELETE tanpa sesi → 401; GET tetap boleh", async () => {
+    sesi.isi = null;
+    expect((await POST(minta("/api/barang", "POST", BARU))).status).toBe(401);
+    expect((await PUT(minta("/api/barang/12", "PUT", BARU), konteks(12))).status).toBe(401);
+    const hapus = await DELETE(minta("/api/barang/12", "DELETE"), konteks(12));
+    expect(hapus.status).toBe(401);
+    expect(await hapus.json()).toEqual({ pesan: "Harus masuk sebagai admin." });
+    expect((await GET(minta("/api/barang/12"), konteks(12))).status).toBe(200);
   });
 });

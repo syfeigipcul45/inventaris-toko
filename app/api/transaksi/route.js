@@ -5,8 +5,7 @@ import { hitungRingkasan, kurangiStok } from "@/lib/keranjang";
 import { buatSkemaPembayaran, galatPerKolom } from "@/lib/skema";
 import { gagal, bacaJson } from "@/lib/respons";
 // POST /api/transaksi
-// body: { item: [{ id, jumlah }], pelanggan, metode, bayar } → 201 struk |
-400 | 404 | 409;
+// body: { item: [{ id, jumlah }], pelanggan, metode, bayar } → 201 struk |  400 | 404 | 409;
 export async function POST(request) {
   const isian = await bacaJson(request);
   if (!isian || !Array.isArray(isian.item) || isian.item.length === 0) {
