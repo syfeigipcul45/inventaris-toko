@@ -4,7 +4,7 @@ import { Store } from "lucide-react";
 import { MENU } from "@/lib/toko";
 import Navlink from "./Navlink";
 
-const KelasTautan = "rounded px-2 py-1 font-semibold text-slate-200 hover:bg-slate-800 hover:text-white";
+const KELAS_TAUTAN = "rounded px-2 py-1 font-semibold text-slate-200 hover:bg-slate-800 hover:text-white";
 
 function DaftarMenu({ Tautan }) {
   return (
