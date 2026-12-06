@@ -1,39 +1,43 @@
 import { revalidateTag } from "next/cache";
-import { ambilSemuaBarang, simpanSemuaBarang } from "@/lib/repo-barang";
+import { ambilBarang, kodeDipakai, perbaruiBarang, hapusBarangById } from "@/lib/repo-barang";
 import { TAG_BARANG } from "@/lib/data-barang-server";
-import { tambahBarang } from "@/lib/barang";
 import { skemaBarang, galatPerKolom } from "@/lib/skema";
 import { gagal, bacaJson, wajibAdmin } from "@/lib/respons";
 import { ambilSesi } from "@/lib/sesi";
-
-// GET /api/barang?kata=sabun&kategori=Kebersihan → 200 [barang, ...]
-export async function GET(request) {
-  const { searchParams } = new URL(request.url);
-  const kata = (searchParams.get("kata") ?? "").trim().toLowerCase();
-  const kategori = searchParams.get("kategori") ?? "";
-  const daftar = await ambilSemuaBarang();
-  const hasil = daftar
-    .filter((b) => !kata || b.nama.toLowerCase().includes(kata) || b.kode.toLowerCase().includes(kata))
-    .filter((b) => !kategori || b.kategori === kategori);
-  return Response.json(hasil);
+// GET /api/barang/12 → 200 barang | 404
+export async function GET(request, { params }) {
+  const { id } = await params;
+  const barang = await ambilBarang(id);
+  if (!barang) return gagal(404, `Barang dengan id ${id} tidak ditemukan.`);
+  return Response.json(barang);
 }
-// POST /api/barang body: { kode, nama, kategori, harga, stok, satuan } → 201 barang baru
-export async function POST(request) {
+// PUT /api/barang/12 body: data lengkap barang → 200 barang | 400 | 404 | 409
+export async function PUT(request, { params }) {
   const tolak = await wajibAdmin(ambilSesi); // 401 bila belum masuk
   if (tolak) return tolak;
+  const { id } = await params;
+  const lama = await ambilBarang(id);
+
+  if (!lama) return gagal(404, `Barang dengan id ${id} tidak ditemukan.`);
   const isian = await bacaJson(request);
   if (!isian) return gagal(400, "Body harus berupa JSON.");
   const hasil = skemaBarang.safeParse(isian);
   if (!hasil.success) return gagal(400, "Data barang tidak valid.", galatPerKolom(hasil));
-  const daftar = await ambilSemuaBarang();
-  if (daftar.some((b) => b.kode === hasil.data.kode)) {
+  if (await kodeDipakai(hasil.data.kode, lama.id)) {
     return gagal(409, `Kode ${hasil.data.kode} sudah dipakai barang lain.`, {
       kode: "Kode sudah dipakai barang lain.",
     });
   }
-  const baru = tambahBarang(daftar, hasil.data);
-  await simpanSemuaBarang(baru);
-  revalidateTag(TAG_BARANG, { expire: 0 }); // Beranda dan Detail langsung memakai data baru
-  const barang = baru.at(-1);
-  return Response.json(barang, { status: 201, headers: { Location: `/api/barang/${barang.id}` } });
+  const barang = await perbaruiBarang(lama.id, hasil.data);
+  revalidateTag(TAG_BARANG, { expire: 0 });
+  return Response.json(barang);
+}
+// DELETE /api/barang/12 → 204 tanpa isi | 404
+export async function DELETE(request, { params }) {
+  const tolak = await wajibAdmin(ambilSesi); // 401 bila belum masuk
+  if (tolak) return tolak;
+  const { id } = await params;
+  if (!(await hapusBarangById(id))) return gagal(404, `Barang dengan id ${id} tidak ditemukan.`);
+  revalidateTag(TAG_BARANG, { expire: 0 });
+  return new Response(null, { status: 204 });
 }
