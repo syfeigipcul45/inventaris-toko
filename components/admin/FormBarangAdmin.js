@@ -2,10 +2,8 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { simpanBarang } from "@/app/admin/aksi";
-import { KATEGORI } from "@/lib/data-barang";
-
 import TombolKirim from "./TombolKirim";
-const KOSONG = { kode: "", nama: "", kategori: "", harga: "", stok: "", satuan: "pcs" };
+const KOSONG = { kode: "", nama: "", kategori_id: "", harga: "", stok: "", satuan: "pcs" };
 function Kolom({ id, label, galat, children }) {
   return (
     <div className="flex flex-col gap-1">
@@ -23,12 +21,16 @@ function Kolom({ id, label, galat, children }) {
 }
 /**
 * Form tambah/ubah barang yang dikirim ke Server Action. Tanpa useState
+
 untuk setiap kolom:
 * nilai dibaca server dari FormData, dan dikembalikan lewat keadaan bila
 validasi gagal.
+* daftarKategori datang dari database (P15), bukan dari konstanta di kode.
 */
-export default function FormBarangAdmin({ barang }) {
-  const awal = barang ? { ...barang, harga: String(barang.harga), stok: String(barang.stok) } : KOSONG;
+export default function FormBarangAdmin({ barang, daftarKategori }) {
+  const awal = barang
+    ? { ...barang, kategori_id: String(barang.kategori_id), harga: String(barang.harga), stok: String(barang.stok) }
+    : KOSONG;
   const [keadaan, aksi] = useActionState(simpanBarang, { pesan: "", galat: {}, isian: awal });
   const { galat, isian } = keadaan;
 
@@ -40,15 +42,13 @@ export default function FormBarangAdmin({ barang }) {
     <form
       action={aksi}
       noValidate
-      className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5
-sm:grid-cols-2"
+      className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-2"
     >
       {barang && <input type="hidden" name="id" value={barang.id} />}
       {keadaan.pesan && (
         <p
           role="alert"
-          className="rounded-lg bg-red-50 px-4 py-2 text-red-
-800 sm:col-span-2"
+          className="rounded-lg bg-red-50 px-4 py-2 text-red-800 sm:col-span-2"
         >
           {keadaan.pesan}
         </p>
@@ -66,21 +66,22 @@ sm:grid-cols-2"
       <Kolom id="nama" label="Nama barang" galat={galat.nama}>
         <input id="nama" name="nama" defaultValue={isian.nama} className={kelas("nama")} {...aria("nama")} />
       </Kolom>
-      <Kolom id="kategori" label="Kategori" galat={galat.kategori}>
+
+      <Kolom id="kategori_id" label="Kategori" galat={galat.kategori_id}>
         {/* key: React 19 mengosongkan form setelah aksi; <select> perlu
 dipasang ulang agar memakai nilai terakhir */}
         <select
-          key={isian.kategori}
-          id="kategori"
-          name="kategori"
-          defaultValue={isian.kategori}
-          className={kelas("kategori")}
-          {...aria("kategori")}
+          key={isian.kategori_id}
+          id="kategori_id"
+          name="kategori_id"
+          defaultValue={isian.kategori_id}
+          className={kelas("kategori_id")}
+          {...aria("kategori_id")}
         >
           <option value="">Pilih kategori</option>
-          {KATEGORI.map((k) => (
-            <option key={k} value={k}>
-              {k}
+          {daftarKategori.map((k) => (
+            <option key={k.id} value={k.id}>
+              {k.nama}
             </option>
           ))}
         </select>
@@ -95,7 +96,6 @@ dipasang ulang agar memakai nilai terakhir */}
           type="number"
           defaultValue={isian.harga}
           className={kelas("harga")}
-
           {...aria("harga")}
         />
       </Kolom>
@@ -113,8 +113,7 @@ dipasang ulang agar memakai nilai terakhir */}
         <TombolKirim>{barang ? "Simpan perubahan" : "Tambah barang"}</TombolKirim>
         <Link
           href="/admin/barang"
-          className="rounded-lg px-4 py-2 text-sm font-semibold text-teal-700
-hover:bg-teal-50"
+          className="rounded-lg px-4 py-2 text-sm font-semibold text-teal-700 hover:bg-teal-50"
         >
           Batal
         </Link>

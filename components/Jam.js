@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 export default function Jam() {
-  const [waktu, setWaktu] = useState(() => new Date());
+  const [waktu, setWaktu] = useState(null);
   const [aktif, setAktif] = useState(true);
   useEffect(() => {
     if (!aktif) return;
+    setWaktu(new Date());
     console.log("efek: pasang interval");
     const id = setInterval(() => setWaktu(new Date()), 1000);
     return () => {
@@ -15,7 +16,7 @@ export default function Jam() {
   return (
     <div className="space-x-3">
       <span className="font-mono text-2xl">
-        {waktu.toLocaleTimeString("id-ID")}
+        {waktu?.toLocaleTimeString("id-ID") ?? "--:--:--"}
       </span>
 
       <button

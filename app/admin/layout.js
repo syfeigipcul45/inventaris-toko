@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { ambilSesi } from "@/lib/sesi";
 import { keluar } from "./aksi";
@@ -24,9 +25,13 @@ async function PenjagaAdmin({ children }) {
 rounded-xl bg-teal-50 px-4 py-3"
       >
         <p className="flex items-center gap-2 text-sm text-teal-900">
-          <ShieldCheck size={18} aria-hidden="true" /> Masuk sebagai
-          <strong>{sesi.nama}</strong>
+          <ShieldCheck size={18} aria-hidden="true" /> Masuk sebagai <strong>{sesi.nama}</strong>
         </p>
+        <nav aria-label="Menu admin" className="flex gap-4 text-sm font-semibold text-teal-800">
+          <Link href="/admin">Dasbor</Link>
+          <Link href="/admin/barang">Barang</Link>
+          <Link href="/admin/kategori">Kategori</Link>
+        </nav>
         <form action={keluar}>
           <TombolKirim varian="garis" teksProses="Keluar...">
             Keluar
