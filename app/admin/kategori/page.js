@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { io } from "next/cache";
 import { Pencil, Plus } from "lucide-react";
 import { ambilSemuaKategori } from "@/lib/repo-kategori";
 import TabelData from "@/components/TabelData";
@@ -6,8 +8,17 @@ import TombolHapus from "@/components/admin/TombolHapus";
 import PesanStatus from "@/components/admin/PesanStatus";
 import { hapusKategoriAksi } from "../aksi";
 export const metadata = { title: "Kelola kategori" };
-export default async function KelolaKategori({ searchParams }) {
+export default function KelolaKategori({ searchParams }) {
+  return (
+    <Suspense fallback={<p className="text-sm text-slate-500">Memuat kategori…</p>}>
+      <DaftarKategori searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function DaftarKategori({ searchParams }) {
   const { status, kode } = await searchParams;
+  await io();
   const daftar = await ambilSemuaKategori(); // LEFT JOIN + COUNT(b.id): kategori kosong tetap muncul
   const kolom = [
     { kunci: "kode", judul: "Kode" },

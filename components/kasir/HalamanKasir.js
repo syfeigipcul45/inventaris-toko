@@ -4,8 +4,9 @@ import { useFetch } from "@/hooks/useFetch";
 import { KeranjangProvider } from "@/context/KeranjangContext";
 import Kasir from "./Kasir";
 import Tombol from "../Tombol";
-export default function HalamanKasir({ sumber = "/data/barang.json" }) {
+export default function HalamanKasir({ sumber = "/api/barang", sumberPelanggan = "/api/pelanggan" }) {
   const { data, memuat, galat, muatUlang } = useFetch(sumber);
+  const pelanggan = useFetch(sumberPelanggan);
   if (memuat)
     return (
       <p aria-busy="true" className="text-slate-600">
@@ -16,8 +17,7 @@ export default function HalamanKasir({ sumber = "/data/barang.json" }) {
     return (
       <div
         role="alert"
-        className="rounded-lg border border-red-300 bg-red-50
-p-4 text-red-800"
+        className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-800"
       >
         <p className="font-semibold">Gagal memuat data barang.</p>
         <p className="text-sm">{galat}</p>
@@ -29,7 +29,7 @@ p-4 text-red-800"
   }
   return (
     <KeranjangProvider>
-      <Kasir barangAwal={data} />
+      <Kasir barangAwal={data} daftarPelanggan={pelanggan.data ?? []} />
     </KeranjangProvider>
   );
 }

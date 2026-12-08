@@ -1,7 +1,3 @@
-// scripts/db-reset.mjs — buat ulang database dari database/inventaris.sql + database/objek.sql.
-// npm run db:reset → database di .env.local (DB_NAME, biasanya inventaris_toko)
-// npm run db:reset:test → database di .env.test.local(inventaris_toko_test)
-// PERINGATAN: semua data di database itu DIHAPUS. Hanya untuk laptop latihan.
 import { readFile } from "node:fs/promises";
 
 import path from "node:path";
@@ -27,7 +23,7 @@ sah: "${namaDb}"`);
     .replaceAll("inventaris_toko", namaDb);
   const koneksi = await mysql.createConnection({
     host: process.env.DB_HOST ?? "127.0.0.1",
-    port: Number(process.env.DB_PORT ?? 3306),
+    port: Number(process.env.DB_PORT ?? 8889),
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     multipleStatements: true, // HANYA di skrip ini: menjalankan banyak perintah dari berkas tepercaya

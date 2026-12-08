@@ -9,7 +9,7 @@ export const metadata = { title: { template: "%s · Admin", default: "Admin" } }
 // Layout bersarang: membungkus semua halaman di /admin/...
 export default function LayoutAdmin({ children }) {
   return (
-    <Suspense fallback={<p className="text-slate-500">Memeriksa sesi...</p>}>
+    <Suspense fallback={<p className="text-slate-500">Memeriksa sesi…</p>}>
       <PenjagaAdmin>{children}</PenjagaAdmin>
     </Suspense>
   );
@@ -20,20 +20,20 @@ async function PenjagaAdmin({ children }) {
   if (!sesi) redirect("/login"); // lapisan kedua setelah proxy.js
   return (
     <div className="space-y-6">
-      <div
-        className="flex flex-wrap items-center justify-between gap-3
-rounded-xl bg-teal-50 px-4 py-3"
-      >
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-teal-50 px-4 py-3">
         <p className="flex items-center gap-2 text-sm text-teal-900">
-          <ShieldCheck size={18} aria-hidden="true" /> Masuk sebagai <strong>{sesi.nama}</strong>
+          <ShieldCheck size={18} aria-hidden="true" /> Masuk sebagai
+          <strong>{sesi.nama}</strong>
         </p>
-        <nav aria-label="Menu admin" className="flex gap-4 text-sm font-semibold text-teal-800">
+        <nav aria-label="Menu admin" className="flex gap-4 text-sm fontsemibold text-teal-800">
           <Link href="/admin">Dasbor</Link>
           <Link href="/admin/barang">Barang</Link>
           <Link href="/admin/kategori">Kategori</Link>
+          <Link href="/admin/transaksi">Transaksi</Link>
+          <Link href="/admin/laporan">Laporan</Link>
         </nav>
         <form action={keluar}>
-          <TombolKirim varian="garis" teksProses="Keluar...">
+          <TombolKirim varian="garis" teksProses="Keluar…">
             Keluar
           </TombolKirim>
         </form>
