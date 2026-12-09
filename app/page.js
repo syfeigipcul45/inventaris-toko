@@ -37,19 +37,16 @@ export default async function Beranda() {
         </h2>
 
         <ul
-          className="divide-y divide-slate-200 rounded-xl border border-
-slate-200 bg-white"
+          className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white"
         >
           {perluDiisi.map((b) => (
             <li
               key={b.id}
-              className="flex items-center justify-between px-4
-py-3"
+              className="flex items-center justify-between px-4 py-3"
             >
               <Link
                 href={`/barang/${b.id}`}
-                className="font-medium text-
-teal-700 hover:underline"
+                className="font-medium text-teal-700 hover:underline"
               >
                 {b.nama}
               </Link>
@@ -61,16 +58,14 @@ teal-700 hover:underline"
       <div className="flex flex-wrap gap-3">
         <Link
           href="/barang"
-          className="rounded-lg bg-teal-700 px-4 py-2
-font-semibold text-white hover:bg-teal-800"
+          className="rounded-lg bg-teal-700 px-4 py-2 font-semibold text-white hover:bg-teal-800"
         >
           Kelola barang
         </Link>
         <Link
           href="/kasir"
 
-          className="rounded-lg border border-teal-700 px-4 py-2 font-
-semibold text-teal-700 hover:bg-teal-50"
+          className="rounded-lg border border-teal-700 px-4 py-2 font-semibold text-teal-700 hover:bg-teal-50"
         >
           Buka kasir
         </Link>
